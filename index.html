@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c1430">
 <title>ねこ大戦争 3D スマホ版</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -92,7 +95,7 @@
 <div id="app"></div>
 <div id="rotate"><div class="ic">📱</div><p>横向きにしてね</p><small>このゲームは横画面（ランドスケープ）でプレイしてね<br>スマホを横に回すと始まります</small></div>
 <div id="stage" class="panel">STAGE 1</div>
-<div id="top" class="panel"><span id="money">💰 0</span><span id="wallet">お財布 Lv.1</span><span id="bgmBtn" style="cursor:pointer" title="音楽ファイルを読み込む">🎵</span><span id="muteBtn" style="cursor:pointer">🔊</span></div>
+<div id="top" class="panel"><span id="money">💰 0</span><span id="wallet">お財布 Lv.1</span><span id="bgmBtn" style="cursor:pointer" title="音楽ファイルを読み込む">🎵</span><span id="muteBtn" style="cursor:pointer">🔊</span><span id="fsBtn" style="cursor:pointer" title="全画面">⛶</span></div>
 <input type="file" id="bgmFile" accept="audio/*" style="display:none">
 
 <div id="bases" class="panel">
@@ -540,6 +543,12 @@ document.getElementById('catTab').addEventListener('click',()=>{ cannonType='cat
 document.getElementById('droneTab').addEventListener('click',()=>{ cannonType='drone'; document.getElementById('droneTab').classList.add('on'); document.getElementById('catTab').classList.remove('on'); });
 document.getElementById('muteBtn').addEventListener('click',()=>{ const on=BGM.toggle(); document.getElementById('muteBtn').textContent=on?'🔊':'🔇'; });
 document.getElementById('bgmBtn').addEventListener('click',()=>document.getElementById('bgmFile').click());
+// 全画面トグル（Android等：ブラウザの上下バーを消して画面いっぱいに）
+document.getElementById('fsBtn').addEventListener('click',()=>{ const el=document.documentElement;
+  try{ if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      (el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen).call(el);
+    } else { (document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen).call(document); }
+  }catch(e){} });
 document.getElementById('bgmFile').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return;
   try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(err){}
   f.arrayBuffer().then(b=>actx.decodeAudioData(b)).then(buf=>{ BGM.setFile(buf); document.getElementById('bgmBtn').textContent='🎶'; }).catch(()=>alert('音楽ファイルの読み込みに失敗しました（mp3/wav/ogg等）')); });
