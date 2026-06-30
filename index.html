@@ -68,6 +68,15 @@
     #stage{ font-size:12px; padding:5px 8px; top:calc(6px + env(safe-area-inset-top)); left:calc(6px + env(safe-area-inset-left)); }
     #bases{ top:calc(46px + env(safe-area-inset-top)); gap:10px; padding:4px 9px; }
     #bases .bar{ width:90px; }
+    /* 物語/編成オーバーレイ：短い横画面でもボタンまで届くよう上寄せ＋スクロール＆小型化 */
+    #overlay{ align-items:flex-start; justify-content:center; overflow:auto;
+      padding:10px 10px calc(14px + env(safe-area-inset-bottom)); }
+    #overlay .card{ max-height:none; padding:14px 18px; }
+    #overlay .scene{ font-size:30px; margin:2px 0 4px; }
+    #overlay h1{ font-size:18px; margin:.1em 0; }
+    #overlay p{ font-size:12px; line-height:1.55; }
+    #overlay button{ font-size:15px; padding:11px 24px; margin-top:10px; }
+    .chips{ gap:6px; margin:8px 0; } .chip{ width:74px; }
   }
   /* 縦向きのときは「横向きにしてね」案内を全面表示 */
   #rotate{ position:fixed; inset:0; z-index:60; display:none; background:#0c1430; color:#fff;
