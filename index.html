@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>ねこ大戦争 3D v17 〜特攻と時間帯版〜</title>
+<title>ねこガーデン大作戦3D v26 〜はじめの一手と、戦記の踏破版〜</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;overflow:hidden;background:#bfe3ff;touch-action:none;
@@ -37,6 +37,13 @@
   .unit .ty{position:absolute;top:2px;left:3px;font-size:11px;}
   .unit.disabled{opacity:.5;}.unit .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(40,55,90,.55);height:0%;}
   .unit .fv{position:absolute;top:2px;right:3px;font-size:11px;}
+  /* v25: 今いる敵に有利な子を緑で知らせる */
+  .unit .advb{display:none;position:absolute;top:1px;left:50%;transform:translateX(-50%);
+    font-size:8px;font-weight:900;color:#0d5f31;background:#7bf0a8;border-radius:6px;padding:0 4px;letter-spacing:.05em;}
+  .unit.adv .advb{display:block;}
+  .unit.adv{outline:2px solid #3fd97a;outline-offset:-4px;}
+  #foeinfo{font-weight:800;letter-spacing:.02em;}
+  #foeinfo b{color:#c0392b;}
   .unit.favon{border-color:#ffd24d;background:#fff7dd;box-shadow:0 0 10px rgba(255,200,60,.7);}
   .unit.favon .fv{filter:drop-shadow(0 0 4px #ffd24d);font-size:13px;}
   .chip.favon{border-color:#ffd24d;background:#fff7dd;box-shadow:0 0 8px rgba(255,200,60,.55);}
@@ -53,6 +60,8 @@
   .chip .ico{font-size:24px;}.chip.sel{border-color:#5b8cff;background:#dbe7ff;box-shadow:0 0 0 2px rgba(91,140,255,.2);}
   .chip .ty{position:absolute;top:2px;left:4px;font-size:12px;}
   #hint{bottom:118px;left:50%;transform:translateX(-50%);font-size:11px;color:#3a4a6a;opacity:.85;padding:5px 12px;}
+  /* v26: はじめの一手ガイド表示中だけ、説明帯を主役に格上げする */
+  #hint.guide{opacity:1;font-size:12.5px;padding:7px 16px;border-width:2px;box-shadow:0 6px 20px rgba(200,150,20,.28);}
   #cutin{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;pointer-events:none;}
   #cutin .txt{font-size:44px;font-weight:900;color:#fff;text-shadow:0 0 18px #ff3b3b,0 4px 10px #000;transform:skewX(-8deg);}
   #superband{position:fixed;inset:0;z-index:19;display:none;align-items:center;justify-content:center;pointer-events:none;
@@ -66,6 +75,16 @@
   @keyframes superin{from{transform:skewX(-6deg) scale(1.9);opacity:0;}to{transform:skewX(-6deg) scale(1);opacity:1;}}
   @keyframes superpulse{from{transform:scale(1) rotate(-1.5deg);}to{transform:scale(1.08) rotate(1.5deg);}}
   @media (max-width:560px){ #superband img{width:120px;height:120px;} #superband .nm{font-size:28px;} }
+  /* v22: 戦記バナー（非停止・開戦の瞬間に流れる） */
+  #chapter{position:fixed;left:0;right:0;top:26%;z-index:16;display:none;pointer-events:none;text-align:center;
+    background:linear-gradient(90deg,rgba(10,6,26,0) 0%,rgba(12,8,30,.78) 18%,rgba(12,8,30,.78) 82%,rgba(10,6,26,0) 100%);
+    padding:14px 10px;border-top:1px solid rgba(255,210,77,.45);border-bottom:1px solid rgba(255,210,77,.45);
+    animation:chapin 3.4s ease-out forwards;}
+  #chapter .ct{color:#ffd24d;font-size:13px;font-weight:900;letter-spacing:.42em;text-shadow:0 0 10px #ff8a00;}
+  #chapter .cn{color:#fff;font-size:34px;font-weight:900;line-height:1.2;margin-top:4px;text-shadow:0 0 16px #ffce4d,0 3px 8px #000;}
+  #chapter .cl{color:#e7ecff;font-size:13px;margin-top:7px;opacity:.92;text-shadow:0 2px 6px #000;}
+  @keyframes chapin{0%{opacity:0;transform:scale(1.12);}12%{opacity:1;transform:scale(1);}78%{opacity:1;}100%{opacity:0;}}
+  @media (max-width:560px){ #chapter .cn{font-size:22px;} #chapter .cl{font-size:11px;} }
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:17;transition:opacity .4s;}
   .hidden{display:none!important;}
   @media (max-width:560px){ .unit{width:62px;height:74px;} #bases .bar{width:100px;} }
@@ -82,6 +101,8 @@
     #cannon button{padding:7px 4px;font-size:11px;}
     #cannon .ctab button{font-size:9px;padding:4px 1px;}
     #hint{display:none;}
+    /* v26: スマホでは説明帯を隠しているが、はじめの一手ガイドの間だけは左上に小さく出す */
+    #hint.guide{display:block;bottom:auto;top:92px;left:8px;transform:none;max-width:54vw;font-size:9.5px;padding:5px 8px;line-height:1.35;}
     #top{gap:8px;padding:5px 10px;} #money{font-size:14px;} #wallet{font-size:10px;}
     #stage{font-size:12px;padding:5px 8px;}
     #bases{top:52px;gap:8px;padding:4px 8px;font-size:10px;} #bases .bar{width:72px;}
@@ -100,15 +121,17 @@
 <div id="bases" class="panel">
   <div class="basehp">🏯自陣 <div class="bar"><i id="phpbar"></i></div></div>
   <div class="basehp">敵陣🏰 <div class="bar enemy"><i id="ehpbar"></i></div></div>
+  <div class="basehp" id="foeinfo">敵の陣容 —</div>
 </div>
 <div id="cannon" class="panel">
   <div class="ctab"><button id="catTab" class="on">🐱広範囲</button><button id="droneTab">🚁集中</button></div>
   <div class="gauge"><i id="cgauge"></i></div><button id="cannonBtn" disabled>発射！</button></div>
-<div id="hint" class="panel">ボタンで出撃 → 敵城を壊せ！ 金色キャラは時間帯ボーナス✨ <b>味方をクリックで特攻！</b></div>
+<div id="hint" class="panel">ボタンで出撃 → 敵城を壊せ！ 頭上の✊✌️✋は属性（✊&gt;✌️&gt;✋&gt;✊で攻撃x1.6）／緑に光る子が今の敵に<b>有利</b> ／ 金色は時間帯ボーナス✨ ／ <b>味方をクリックで特攻！</b></div>
 <div id="deck" class="panel"></div>
 <div id="rotateTip">📱↔ 横向きにすると遊びやすいよ（タップで閉じる）</div>
 <div id="cutin"><div class="txt" id="cutinTxt">⚡ 必殺技！</div></div>
 <div id="superband"><div class="inner"><img id="superImg" alt=""><div><div class="lbl">超 ・ 必 ・ 殺</div><div class="nm" id="superNm"></div></div></div></div>
+<div id="chapter"><div class="ct" id="chapCt">第 一 章</div><div class="cn" id="chapNm"></div><div class="cl" id="chapLo"></div></div>
 <div id="flash"></div>
 <div id="overlay"><div class="card"><h1>読み込み中…</h1></div></div>
 <script>
@@ -281,8 +304,22 @@ function buildTower(color,flag){ const g=new THREE.Group();
   const door=mk(new THREE.BoxGeometry(1.05,1.65,0.2),toon(0x6b4a2f)); door.position.set(0,0.85,1.55); g.add(door);
   const archtop=mk(new THREE.CylinderGeometry(0.55,0.55,0.2,12),goldC); archtop.rotation.x=Math.PI/2; archtop.position.set(0,1.65,1.55); g.add(archtop);
   return g; }
-function buildBar(w){const g=new THREE.Group();const bg=new THREE.Mesh(new THREE.PlaneGeometry(w,0.24),new THREE.MeshBasicMaterial({color:0x222a3a}));
- const fg=new THREE.Mesh(new THREE.PlaneGeometry(w,0.24),new THREE.MeshBasicMaterial({color:0x4ade80}));fg.position.z=0.01;g.add(bg,fg);g.userData={w,fg};return g;}
+// v25: 属性バッジ＝頭上に✊✌️✋を常時表示。三すくみが戦場を見るだけで分かるようにする
+const _badgeCache={};
+function badgeTex(ty,side){ const k=ty+side; if(_badgeCache[k]) return _badgeCache[k];
+  const c=document.createElement('canvas'); c.width=c.height=96; const x=c.getContext('2d');
+  x.fillStyle=(side==='ally')?'rgba(64,112,246,0.94)':'rgba(226,62,62,0.94)';
+  x.beginPath(); x.arc(48,48,41,0,Math.PI*2); x.fill();
+  x.lineWidth=7; x.strokeStyle='rgba(255,255,255,0.96)'; x.stroke();
+  x.font='52px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(TYPE_ICON[ty]||'?',48,53);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; _badgeCache[k]=t; return t; }
+function typeBadge(ty,side){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTex(ty,side),transparent:true,depthTest:false,depthWrite:false}));
+  s.scale.set(0.95,0.95,1); s.position.set(0,0.66,0); s.renderOrder=6; return s; }
+function buildBar(w,ty,side){const g=new THREE.Group();const bg=new THREE.Mesh(new THREE.PlaneGeometry(w,0.24),new THREE.MeshBasicMaterial({color:0x222a3a}));
+ const fg=new THREE.Mesh(new THREE.PlaneGeometry(w,0.24),new THREE.MeshBasicMaterial({color:0x4ade80}));fg.position.z=0.01;g.add(bg,fg);g.userData={w,fg};
+ if(ty&&TYPE_ICON[ty]) g.add(typeBadge(ty,side));
+ return g;}
 function setBar(g,r){r=clamp(r,0,1);const w=g.userData.w,fg=g.userData.fg;fg.scale.x=r;fg.position.x=-w*(1-r)/2;fg.material.color.setHex(r>0.5?0x4ade80:r>0.25?0xfacc15:0xef4444);}
 // 重量級の飛行生物（飛竜）
 function buildFlyer(def){ const g=new THREE.Group(); const main=toon(def.color),dark=toon(0x2a2030),mem=toon(0x9a6ac0),gold=toon(0xffe680);
@@ -300,7 +337,7 @@ function buildFlyer(def){ const g=new THREE.Group(); const main=toon(def.color),
     g.add(wg); wings.push({g:wg,s}); }
   g.scale.setScalar(def.scale); g.userData.parts={wings,body}; return g;
 }
-// 地ならしにゃんこ（前にローラー、進むと地面を舗装）
+// 地ならしねこ（前にローラー、進むと地面を舗装）
 function buildRoller(def){ const g=new THREE.Group(); const main=toon(def.color),dark=toon(0x4a4a52),wht=toon(0xffffff);
   const body=mk(new THREE.BoxGeometry(1.3,0.9,1.0),main); body.position.y=0.95; g.add(body);
   const head=mk(new THREE.SphereGeometry(0.5,12,10),main); head.position.set(0.2,1.6,0); g.add(head);
@@ -352,7 +389,7 @@ function buildSprite(def){ const g=new THREE.Group(); const h=2.9*def.scale;
 
 // ===== rosters =====
 const ALLY={
-  basic:  {key:'basic',  name:'にゃんこ',  ico:'🐱',ty:'g',cost:40, hp:130, atk:20, range:3.0,atkInt:0.7,speed:3.2,cd:2.0,color:0xffffff,scale:1.0, barY:3.0,kind:'melee',unlock:0},
+  basic:  {key:'basic',  name:'ねこ',  ico:'🐱',ty:'g',cost:40, hp:130, atk:20, range:3.0,atkInt:0.7,speed:3.2,cd:2.0,color:0xffffff,scale:1.0, barY:3.0,kind:'melee',unlock:0},
   shooter:{key:'shooter',name:'弓ニャー',  ico:'🏹',ty:'c',cost:130,hp:190, atk:40, range:9.5,atkInt:1.4,speed:2.6,cd:6.5,color:0x7fe0c0,scale:1.05,barY:3.1,kind:'ranged',splash:0.9,gear:'bow',proj:'arrow',unlock:0},
   tank:   {key:'tank',   name:'タンク',    ico:'🛡️',ty:'p',cost:90, hp:740, atk:12, range:2.6,atkInt:1.0,speed:2.2,cd:6.0,color:0x8fb3ff,scale:1.5, barY:4.0,kind:'melee',gear:'shield',unlock:0},
   ninja:  {key:'ninja',  name:'疾風ニャ',  ico:'🥷',ty:'c',cost:110,hp:220, atk:34, range:2.8,atkInt:0.6,speed:4.6,cd:5.0,color:0x555a6e,scale:1.0, barY:3.0,kind:'melee',gear:'band',unlock:1},
@@ -360,8 +397,8 @@ const ALLY={
   heavy:  {key:'heavy',  name:'鉄壁ニャ',  ico:'🏯',ty:'p',cost:240,hp:1500,atk:30, range:2.8,atkInt:1.3,speed:1.8,cd:12,color:0x9fb0c8,scale:1.9, barY:4.6,kind:'knockback',kb:1.2,gear:'helm',unlock:2},
   mage:   {key:'mage',   name:'魔法ニャ',  ico:'🔮',ty:'c',cost:210,hp:260, atk:55, range:8.5,atkInt:1.7,speed:2.4,cd:9.5,color:0xb06bff,scale:1.15,barY:3.4,kind:'ranged',splash:1.8,gear:'staff',proj:'electric',unlock:3},
   roller: {key:'roller',name:'地ならしニャ',ico:'🧱',ty:'p',cost:160,hp:1100,atk:24,range:2.8,atkInt:1.1,speed:2.0,cd:8,color:0xb0a890,scale:1.35,barY:3.4,kind:'melee',lay:true,unlock:2},
-  ultra:  {key:'ultra',  name:'ネ申にゃんこ',ico:'👑',ty:'g',cost:340,hp:1700,atk:140,range:4.2,atkInt:1.0,speed:2.8,cd:16,color:0xffd24d,scale:1.85,barY:4.8,kind:'knockback',kb:1.4,gear:'crown',unlock:4},
-  dragon: {key:'dragon', name:'飛竜にゃんこ',ico:'🐉',ty:'g',cost:1000,hp:2600,atk:200,range:4.5,atkInt:1.3,speed:2.2,cd:24,color:0xffcc55,scale:2.0,barY:6.0,kind:'aoe',fly:true,flyH:3.6,unlock:5},
+  ultra:  {key:'ultra',  name:'ネ申ねこ',ico:'👑',ty:'g',cost:340,hp:1700,atk:140,range:4.2,atkInt:1.0,speed:2.8,cd:16,color:0xffd24d,scale:1.85,barY:4.8,kind:'knockback',kb:1.4,gear:'crown',unlock:4},
+  dragon: {key:'dragon', name:'飛竜ねこ',ico:'🐉',ty:'g',cost:1000,hp:2600,atk:200,range:4.5,atkInt:1.3,speed:2.2,cd:24,color:0xffcc55,scale:2.0,barY:6.0,kind:'aoe',fly:true,flyH:3.6,unlock:5},
 };
 const ENEMY={
   dog:  {key:'dog',  name:'わんこ',     ty:'g',hp:110,atk:14,range:3.0,atkInt:0.8,speed:2.5,color:0xf4ead8,scale:1.0, barY:2.8,kind:'melee'},
@@ -395,6 +432,69 @@ let elapsed=0,spawnTimer=2.4,state='story',stage=1,bossSpawned=false;
 let catGauge=0; const CAT_TIME=34;
 let pTurretCD=3,eTurretCD=4,shake=0,camX=0,cut=null,cutCD=0,vicT=0;
 let cleared=0, allyPow=1, medals=0;
+// v20: 通算記録（localStorage永続）
+let RECORD=(function(){ try{ const r=JSON.parse(localStorage.getItem('nekoGarden3D_record')||'null'); if(r&&typeof r.bestStage==='number') return r; }catch(e){} return {bestStage:0,totalMedals:0,totalRuns:0}; })();
+function saveRecord(){ try{ localStorage.setItem('nekoGarden3D_record',JSON.stringify(RECORD)); }catch(e){} }
+// v26: 旧セーブの救済＝新しい項目が無ければ足すだけ（既存の記録は消さない）
+if(!Array.isArray(RECORD.chaps)) RECORD.chaps=[];
+if(typeof RECORD.taught!=='boolean') RECORD.taught=false;
+
+// ===== v26: 戦記の踏破記録（S5はまり要素）＝12の章のうち、どこを取り戻したかが永久に残る =====
+function chapMarked(i){ return RECORD.chaps.indexOf(i)>=0; }
+function markChapter(st){ const i=(st-1)%CHRONICLE.length; if(chapMarked(i)) return false; RECORD.chaps.push(i); saveRecord(); return true; }
+function chapsDone(){ return RECORD.chaps.length; }
+// 12マスの踏破表（●=取り戻した章／・=まだ）
+function chapStripHtml(){
+  let s='';
+  for(let i=0;i<CHRONICLE.length;i++){
+    const on=chapMarked(i);
+    s+=`<span title="第${CH_KAN[i]}章 ${CHRONICLE[i].n}" style="display:inline-block;width:1.5em;text-align:center;color:${on?'#ffd24d':'#556'}">${on?'●':'・'}</span>`;
+  }
+  const n=chapsDone();
+  return `<br>📖 戦記の踏破 <b>${n}/${CHRONICLE.length}</b> ${s}`+
+    (n>=CHRONICLE.length?`<br>★称号『十二章の踏破者』 すべての戦場を取り戻した`:`<br><small style="opacity:.8">まだ ${CHRONICLE.length-n} つの戦場が、獣の手にある。</small>`);
+}
+
+// ===== v26: はじめの一手ガイド（S1導入）＝説明の壁を読ませず、やらせながら1つずつ教える =====
+const GUIDE=[
+  {t:'まず 💰 をためて、下のボタンで ねこを出そう',        h:'資金は時間で自動でたまる。ボタンが明るくなったら出せる合図'},
+  {t:'🪙お財布UP を押して、資金のたまる速さを上げよう',    h:'序盤にお財布を育てるほど、あとで強いねこを続けて出せる'},
+  {t:'「有利」と緑に光っている ねこを出そう（攻撃x1.6）',  h:'✊＞✌️＞✋＞✊。上の「敵の陣容」が、今どの属性が有利かを教えてくれる'},
+  {t:'⚡ゲージが満タンになったら「発射！」',                h:'にゃんこ砲。押し込まれた時の立て直しに取っておくのも手'},
+];
+let guideIdx=0, guideFlashUntil=0, guideDomTy=null;
+function guideStep(n){
+  if(RECORD.taught||n!==guideIdx) return;
+  guideIdx++; guideFlashUntil=performance.now()+1500;
+  try{ sfx(1040,0.10); }catch(e){}
+  if(guideIdx>=GUIDE.length){ RECORD.taught=true; saveRecord(); }
+}
+const hintEl=document.getElementById('hint');
+const HINT_BASE=hintEl?hintEl.innerHTML:'';
+function renderHint(){
+  if(!hintEl) return;
+  const flash=performance.now()<guideFlashUntil;
+  if(RECORD.taught&&!flash){ if(hintEl.dataset.gm!=='base'){ hintEl.dataset.gm='base'; hintEl.innerHTML=HINT_BASE; hintEl.style.borderColor=''; hintEl.classList.remove('guide'); } return; }
+  hintEl.classList.add('guide');
+  const key=(flash?'f':'n')+guideIdx;
+  if(hintEl.dataset.gm===key) return;
+  hintEl.dataset.gm=key;
+  let dots=''; for(let i=0;i<GUIDE.length;i++) dots+=(i<guideIdx?'●':'○');
+  if(flash){
+    const g=GUIDE[Math.max(0,guideIdx-1)];
+    hintEl.style.borderColor='#9be15a';
+    hintEl.innerHTML=`<b style="color:#9be15a">✔ できた！</b> ${g.t} <span style="opacity:.65">${dots}</span>`
+      +(guideIdx>=GUIDE.length?`　<b style="color:#ffd24d">はじめの一手は ここまで。あとは、征くだけだ。</b>`:'');
+  }else{
+    const g=GUIDE[guideIdx];
+    hintEl.style.borderColor='#ffd24d';
+    hintEl.innerHTML=`<b style="color:#ffd24d">はじめの一手 ${guideIdx+1}/${GUIDE.length}</b> ${g.t} <span style="opacity:.65">${dots}</span><br><small style="opacity:.8">${g.h}</small>`;
+  }
+}
+// v23: 陣中コンティニュー（負けても同じ戦場からやり直せる＝進軍のやり直しを防ぐ）
+const RETRY_MAX=2;
+let retriesLeft=RETRY_MAX, usedRetry=false, retryAid=false, runDone=false;
+function commitRun(){ if(runDone) return; runDone=true; RECORD.totalMedals+=medals; RECORD.totalRuns++; saveRecord(); }
 let nextTime=null;   // v17: 次ステージの時間帯（編成画面で先に決めて表示）
 let selected=['basic','shooter','tank'];
 const allyCD={}; for(const _k in ALLY) allyCD[_k]=0;
@@ -406,7 +506,7 @@ function spawnUnit(side,def){
   if(!isAlly) mesh.rotation.y=Math.PI;
   const z=isAlly?(-0.4-Math.random()*2.3):(0.4+Math.random()*2.3), x=isAlly?playerBase.x+1.6:enemyBase.x-1.6;
   mesh.position.set(x,0,z); scene.add(mesh);
-  const bar=buildBar(1.4*def.scale); bar.position.set(x,def.barY,z+0.3); scene.add(bar);
+  const bar=buildBar(1.4*def.scale,def.ty,side); bar.position.set(x,def.barY,z+0.3); scene.add(bar);
   const u={side,def,mesh,bar,x,z,hp:def.hp,maxHp:def.hp,atk:def.atk,range:def.range,speed:def.speed,
            atkInt:def.atkInt,kind:def.kind||'melee',ty:def.ty,fly:def.fly,flyH:def.flyH||3.4,cdTimer:0,t:Math.random()*6,moving:true,attackT:0};
   (isAlly?allies:enemies).push(u);
@@ -439,7 +539,7 @@ function bigExplosion(x,y,z){
     const a=Math.random()*Math.PI*2,sp=4+Math.random()*12; particles.push({mesh:m,vx:Math.cos(a)*sp,vy:2+Math.random()*10,vz:(Math.random()-0.5)*7,x,y,z,life:0,dur:0.7+Math.random()*0.5}); }
   const ring=new THREE.Mesh(new THREE.RingGeometry(0.3,0.9,28),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2; ring.position.set(x,0.25,z); scene.add(ring); rings.push({mesh:ring,life:0,dur:0.65});
-  shake=2.2; flashScreen(0.85); sfx(80,0.55); BGM.stinger();
+  shake=2.2; flashScreen(0.85); SE('boom'); sfx(80,0.55); BGM.stinger();
 }
 function stepRings(dt){ for(const r of rings){ r.life+=dt; const k=r.life/r.dur; r.mesh.scale.setScalar(1+k*12); r.mesh.material.opacity=Math.max(0,1-k); }
   for(let i=rings.length-1;i>=0;i--) if(rings[i].life>=rings[i].dur){ scene.remove(rings[i].mesh); rings.splice(i,1); } }
@@ -461,7 +561,8 @@ function stepProjectiles(dt){ for(const p of projectiles){ p.x+=p.speed*dt; cons
   if(frac>=1){ const foes=p.side==='ally'?enemies:allies;
     for(const f of foes){ if(Math.abs(f.x-p.x)<=p.splash){ f.hp-=p.dmg*(p.atkType?rpsMul(p.atkType,f.ty):1)*bossMul(p.side,f); if(p.kb) f.x+=p.dir*p.kb; } }
     const fb=p.side==='ally'?enemyBase:playerBase; if(fb.hp>0&&Math.abs(fb.x-p.x)<=p.splash) fb.hp-=p.dmg;
-    spawnHitFX(p.x,1.3,p.z,p.style==='electric'?0xaff2ff:(p.side==='ally'?0x9fe0ff:0xff7a6a),p.style==='electric'?14:9); p.dead=true; } }
+    spawnHitFX(p.x,1.3,p.z,p.style==='electric'?0xaff2ff:(p.side==='ally'?0x9fe0ff:0xff7a6a),p.style==='electric'?14:9);
+    SE('impact',p.style==='electric'?1.9:(p.style==='cannon'?0.7:1.15),0.05); p.dead=true; } }   // v24: 着弾音（電撃は高く・大砲は重く）
   for(let i=projectiles.length-1;i>=0;i--) if(projectiles[i].dead){ scene.remove(projectiles[i].mesh); projectiles.splice(i,1); } }
 function stepParticles(dt){ for(const p of particles){ p.life+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt; p.vy-=14*dt;
   p.mesh.position.set(p.x,Math.max(0.05,p.y),p.z); p.mesh.scale.setScalar(Math.max(0.01,1-p.life/p.dur)); }
@@ -471,13 +572,16 @@ function stepParticles(dt){ for(const p of particles){ p.life+=dt; p.x+=p.vx*dt;
 function dmgTo(u,target){ const base=unitAtk(u);
   return base*bossMul(u.side,target)*(target.isBase?1:rpsMul(u.ty,target.ty)); }
 function doAttack(u,target,dir){ u.attackDur=(u.kind==='aoe'||u.kind==='knockback')?0.30:0.18; u.attackT=u.attackDur;
-  if(u.kind==='ranged'){ fireProjectile(u.side,u.x,u.z,target,unitAtk(u),u.def.splash||0.8,0,false,u.ty,u.def.proj||'ball'); return; }
+  if(u.kind==='ranged'){ fireProjectile(u.side,u.x,u.z,target,unitAtk(u),u.def.splash||0.8,0,false,u.ty,u.def.proj||'ball');
+    SE('shoot',u.side==='ally'?1:0.8,0.05); return; }   // v24: 射撃音（味方は高め・敵は低め／50msクールダウンで濁らせない）
   if(u.kind==='aoe'){ const foes=u.side==='ally'?enemies:allies; const base=unitAtk(u);
     for(const f of foes) if(Math.abs(f.x-u.x)<=u.range) f.hp-=base*rpsMul(u.ty,f.ty)*bossMul(u.side,f);
     const fb=u.side==='ally'?enemyBase:playerBase; if(fb.hp>0&&Math.abs(fb.x-u.x)<=u.range) fb.hp-=base;
-    spawnHitFX(u.x,1.6,u.z,0xffd24d,12); return; }
+    spawnHitFX(u.x,1.6,u.z,0xffd24d,12); SE('impact',0.85,0.06); return; }   // v24: 範囲攻撃は重い着弾音
   target.hp-=dmgTo(u,target); if(u.kind==='knockback'&&!target.isBase) target.x+=dir*(u.def.kb||1.2);
   spawnHitFX((u.x+target.x)/2,1.4,u.z,0xffffff,6);
+  // v24: 近接ヒット。相性で音程が変わる（有利=高く鋭い / 不利=低く鈍い）＝耳でも三すくみが分かる
+  SE('hit',target.isBase?0.7:(rpsMul(u.ty,target.ty)>1?1.35:(rpsMul(u.ty,target.ty)<1?0.8:1)),0.05);
 }
 function stepSide(list,foes,foeBase,dir,dt){ list.sort((a,b)=>dir>0?b.x-a.x:a.x-b.x);
   for(let i=0;i<list.length;i++){ const u=list[i]; if(u.kamikaze) continue; let target=null,td=Infinity;
@@ -503,7 +607,9 @@ function stepSide(list,foes,foeBase,dir,dt){ list.sort((a,b)=>dir>0?b.x-a.x:a.x-
   }
 }
 function cleanup(list){ for(let i=list.length-1;i>=0;i--){ const u=list[i]; if(u.hp<=0){
-  if(u.def.gear==='boss') bigExplosion(u.x,1.6,0); else spawnHitFX(u.x,1.2,u.z,u.side==='ally'?0xfff0a0:0xffb0a0,8);
+  if(u.def.gear==='boss'){ bigExplosion(u.x,1.6,0); SE('bossdn'); }   // v24: ボス撃破は地鳴り
+  else { spawnHitFX(u.x,1.2,u.z,u.side==='ally'?0xfff0a0:0xffb0a0,8);
+    SE('down',u.side==='ally'?0.8:1.2,0.06); if(u.side==='enemy') SE('coin',1.6,0.09); }   // 敵を倒すと小さな戦果の音
   scene.remove(u.mesh); scene.remove(u.bar); list.splice(i,1); } } }
 function updateVisual(u,dt){ u.t+=dt; const P=u.mesh.userData.parts; if(u.attackT>0)u.attackT-=dt;
   if(u.kamikaze){ u.bar.position.x=u.x; setBar(u.bar,u.hp/u.maxHp); return; }   // 特攻中は専用アニメ
@@ -555,7 +661,7 @@ function startSuper(u,group,dir){
   img.style.transform=(u.side==='enemy')?'scaleX(-1)':'';
   document.getElementById('superNm').textContent=nm;
   document.getElementById('superband').style.display='flex';
-  sfx(980,0.15); setTimeout(()=>sfx(740,0.12),110); setTimeout(()=>sfx(1240,0.22),240);
+  SE('cutin',1.25); sfx(980,0.15); setTimeout(()=>sfx(740,0.12),110); setTimeout(()=>{SE('cutin',1.6); sfx(1240,0.22);},240);
 }
 function executeSuper(c){ const u=c.u; const foes=u.side==='ally'?enemies:allies; const dmg=unitAtk(u)*5, dir=u.side==='ally'?1:-1;
   for(const f of foes){ if(Math.abs(f.x-u.x)<=11){ f.hp-=dmg*rpsMul(u.ty,f.ty)*bossMul(u.side,f); f.x+=dir*3; } }
@@ -586,7 +692,7 @@ function startKamikaze(u){
   const ws=makeWordSprite(LAST_WORDS[mult],mult);
   ws.position.set(u.x,(u.fly?u.flyH:0)+u.def.barY+1.0,u.z);
   scene.add(ws); u.kamikaze.word=ws;
-  sfx(760,0.1); setTimeout(()=>sfx(980,0.12),90); setTimeout(()=>sfx(1240,0.1),180);
+  SE('charge'); sfx(760,0.1); setTimeout(()=>sfx(980,0.12),90); setTimeout(()=>sfx(1240,0.1),180);
 }
 function updateKamikaze(dt){
   for(const u of allies){
@@ -642,7 +748,7 @@ function updateKamikaze(dt){
 // ===== 必殺技 cut-in =====
 function startCut(u,dir){ cut={u,dir,t:0,fire:0.55,dur:1.05,done:false}; cutCD=5;
   const el=document.getElementById('cutin'); document.getElementById('cutinTxt').textContent='⚡ 必殺技！ '+(u.def.name||'');
-  el.style.display='flex'; sfx(880,0.12); setTimeout(()=>sfx(660,0.1),90); }
+  el.style.display='flex'; SE('cutin'); sfx(880,0.12); setTimeout(()=>sfx(660,0.1),90); }
 function endCut(){ document.getElementById('cutin').style.display='none'; document.getElementById('superband').style.display='none'; cut=null; }
 function executeSpecial(c){ const u=c.u; const foes=u.side==='ally'?enemies:allies; const dmg=unitAtk(u)*3;
   for(const f of foes){ if(Math.abs(f.x-u.x)<=6.5){ f.hp-=dmg*rpsMul(u.ty,f.ty)*bossMul(u.side,f); f.x+=(u.side==='ally'?1:-1)*1.6; } }
@@ -653,11 +759,11 @@ function executeSpecial(c){ const u=c.u; const foes=u.side==='ally'?enemies:alli
 // ===== base turret / cat cannon =====
 function nearestFoeOfBase(base,foes,dir,rng){ let best=null,bd=rng; for(const f of foes){ const ahead=dir>0?f.x>base.x:f.x<base.x; if(!ahead)continue; const d=Math.abs(f.x-base.x); if(d<bd){bd=d;best=f;} } return best; }
 function baseTurrets(dt){ pTurretCD-=dt; eTurretCD-=dt;
-  if(pTurretCD<=0){ const t=nearestFoeOfBase(playerBase,enemies,1,18); if(t){ fireProjectile('ally',playerBase.x+1.5,0,t,30+stage*6,1.3,0.6,true,null); sfx(420,0.07); pTurretCD=2.4; } }
-  if(eTurretCD<=0){ const t=nearestFoeOfBase(enemyBase,allies,-1,18); if(t){ fireProjectile('enemy',enemyBase.x-1.5,0,t,24+stage*5,1.2,0.5,true,null); sfx(300,0.07); eTurretCD=2.9; } }
+  if(pTurretCD<=0){ const t=nearestFoeOfBase(playerBase,enemies,1,18); if(t){ fireProjectile('ally',playerBase.x+1.5,0,t,30+stage*6,1.3,0.6,true,null); SE('cannon'); pTurretCD=2.4; } }
+  if(eTurretCD<=0){ const t=nearestFoeOfBase(enemyBase,allies,-1,18); if(t){ fireProjectile('enemy',enemyBase.x-1.5,0,t,24+stage*5,1.2,0.5,true,null); SE('cannonE'); eTurretCD=2.9; } }
 }
 let cannonType='cat';
-function fireCatCannon(){ if(catGauge<1||state!=='play'||cut) return; catGauge=0;
+function fireCatCannon(){ if(catGauge<1||state!=='play'||cut) return; catGauge=0; guideStep(3);   // v26: はじめの一手④にゃんこ砲
   if(cannonType==='cat'){
     // ネコ砲：全体に広範囲ダメージ＋ノックバック
     for(const e of enemies){ e.hp-=210+stage*30; e.x+=5; } if(enemyBase.hp>0) enemyBase.hp-=70+stage*10;
@@ -665,7 +771,7 @@ function fireCatCannon(){ if(catGauge<1||state!=='play'||cut) return; catGauge=0
   } else {
     // ドローン砲：ドローンが最前線の敵へ飛んでいって着弾爆発（火力大）
     const tx = enemies.length ? Math.min.apply(null,enemies.map(e=>e.x)) : enemyBase.x-3;
-    launchDrone(tx, 720+stage*70); sfx(520,0.1);
+    launchDrone(tx, 720+stage*70); SE('drone');
   } }
 // 飛行ドローン（飛んでいって先端の敵で爆発）
 let flyers=[];
@@ -697,9 +803,10 @@ function bossEntry(){ shake=1.6; flashScreen(0.4); }
 // ボスの特殊攻撃：衝撃波（前方の味方をまとめてダメージ＋吹き飛ばし）
 function bossShock(b){ const dmg=unitAtk(b)*1.1;   // v16: 1.5→1.1に緩和
   for(const a of allies){ if(a.x>b.x-9){ a.hp-=dmg*rpsMul(b.ty,a.def.ty); a.x-=1.8; } }
-  bigExplosion(b.x-2,1.8,0); shake=1.7; sfx(70,0.45); }
+  bigExplosion(b.x-2,1.8,0); shake=1.7; SE('shock'); sfx(70,0.45); }
 
 // ===== update =====
+let alarmLv=0;   // v24: 自陣の危機を音で知らせる（HP50%割れ=1段 / 25%割れ=2段。回復したら鳴り直す）
 function update(dt){
   if(cut){ cut.t+=dt; stepParticles(dt); stepRings(dt); updateCamera(dt);
     if(cut.super&&cut.group){ for(const g2 of cut.group){ if(g2.hp>0&&!g2.fly) g2.mesh.position.y=Math.abs(Math.sin(cut.t*9+g2.x))*1.1; } }  // トリオが跳ねる
@@ -718,6 +825,10 @@ function update(dt){
   updateCamera(dt);
   document.getElementById('phpbar').style.width=Math.max(0,playerBase.hp/playerBase.maxHp*100)+'%';
   document.getElementById('ehpbar').style.width=Math.max(0,enemyBase.hp/enemyBase.maxHp*100)+'%';
+  // v24: 自陣の危機アラーム（下がった時だけ1回鳴る。2段目は2連打で切迫感を出す）
+  const phr=playerBase.hp/playerBase.maxHp, lv=phr<=0.25?2:(phr<=0.5?1:0);
+  if(lv>alarmLv){ SE('alarm',lv===2?1.25:1); if(lv===2) setTimeout(()=>SE('alarm',1.25),170); }
+  alarmLv=lv;
   if(enemyBase.hp<=0) startVictory(); else if(playerBase.hp<=0) endGame();
   updateHUD();
 }
@@ -727,7 +838,7 @@ const deck=document.getElementById('deck'); let btns={};
 function buildDeck(){ deck.innerHTML=''; btns={};
   for(const k of selected){ const d=ALLY[k]; const b=document.createElement('div'); b.className='unit';
     const ic=SPRITES[d.key]?`<img class="ico" src="${SPRITES[d.key]}" style="width:36px;height:36px;object-fit:contain;">`:`<div class="ico">${d.ico}</div>`;
-    b.innerHTML=`<div class="ty">${TYPE_ICON[d.ty]}</div><div class="fv">${TIME_ICON[d.fav]}</div>${ic}<div class="nm">${d.name}</div><div class="cost">💰${d.cost}</div><div class="cd"></div>`;
+    b.innerHTML=`<div class="ty">${TYPE_ICON[d.ty]}</div><div class="fv">${TIME_ICON[d.fav]}</div><div class="advb">有利</div>${ic}<div class="nm">${d.name}</div><div class="cost">💰${d.cost}</div><div class="cd"></div>`;
     if(d.fav===stageTime) b.classList.add('favon');   // 今の時間帯が得意＝金色に光る
     b.addEventListener('click',()=>tryDeploy(k)); deck.appendChild(b); btns[k]=b; }
   const wb=document.createElement('div'); wb.className='unit wallet'; wb.innerHTML=`<div class="ico">🪙</div><div class="nm">お財布UP</div><div class="cost" id="wcost">💰120</div>`;
@@ -747,15 +858,29 @@ document.getElementById('bgmFile').addEventListener('change',e=>{ const fs=e.tar
   else alert('曲が見つかりませんでした。ファイル名に「通常1〜6」「ボス1〜3」「敗北」を含めてください');
   e.target.value=''; });
 function tryDeploy(k){ if(state!=='play') return; const d=ALLY[k];
-  if(money>=d.cost&&allyCD[k]<=0&&allies.length<60){ money-=d.cost; allyCD[k]=d.cd; spawnUnit('ally',d); sfx(560,0.07); } }
-function walletUp(){ if(state!=='play') return; if(walletLevel<6&&money>=walletCost){ money-=walletCost; walletLevel++; walletRate+=10; walletMax+=200; walletCost=Math.round(walletCost*1.7); sfx(720,0.08); } }
+  if(money>=d.cost&&allyCD[k]<=0&&allies.length<60){ money-=d.cost; allyCD[k]=d.cd; spawnUnit('ally',d); SE('deploy',1+((d.cost||100)>260?-.25:.15)); sfx(560,0.07);
+    guideStep(0); if(guideDomTy&&rpsMul(d.ty,guideDomTy)>1) guideStep(2); }   // v26: はじめの一手①出撃 ③有利属性で出撃
+  else SE('deny',1,0.12); }   // v24: 出せない時も「出せない」と音で分かる
+function walletUp(){ if(state!=='play') return; if(walletLevel<6&&money>=walletCost){ money-=walletCost; walletLevel++; walletRate+=10; walletMax+=200; walletCost=Math.round(walletCost*1.7); SE('coin'); playJingle('levelup'); guideStep(1); }   // v26: はじめの一手②お財布UP
+  else SE('deny',1,0.12); }
 function updateHUD(){ document.getElementById('money').textContent='💰 '+Math.floor(money);
   document.getElementById('wallet').textContent='お財布Lv.'+walletLevel+' / 攻撃力x'+allyPow.toFixed(2);
-  document.getElementById('stage').textContent='STAGE '+stage+' '+(TIME_ICON[stageTime]||'')+(stage%3===0?' 👹':'');
+  document.getElementById('stage').textContent='STAGE '+stage+' '+chapterOf(stage).name+' '+(TIME_ICON[stageTime]||'')+(stage%3===0?' 👹':'');
+  // v25: 戦場に今いる敵の属性内訳を読み取り、最も多い属性に有利な子を「有利」と光らせる
+  const foeCnt={g:0,c:0,p:0};
+  for(const e of enemies) if(foeCnt[e.ty]!==undefined) foeCnt[e.ty]++;
+  let domTy=null,domN=0; for(const t of ['g','c','p']) if(foeCnt[t]>domN){ domN=foeCnt[t]; domTy=t; }
+  guideDomTy=domTy;   // v26: ガイド③「有利な子を出せた」の判定に使う
+  const fi=document.getElementById('foeinfo');
+  if(fi) fi.innerHTML = domTy
+    ? `敵の陣容 ${TYPE_ICON.g}${foeCnt.g} ${TYPE_ICON.c}${foeCnt.c} ${TYPE_ICON.p}${foeCnt.p} → <b>${TYPE_ICON[{g:'p',c:'g',p:'c'}[domTy]]}が有利</b>`
+    : '敵の陣容 —';
   for(const k of selected){ const d=ALLY[k],b=btns[k]; if(!b)continue; const ready=money>=d.cost&&allyCD[k]<=0;
-    b.classList.toggle('disabled',!ready); b.querySelector('.cd').style.height=(allyCD[k]>0?(allyCD[k]/d.cd*100):0)+'%'; }
+    b.classList.toggle('disabled',!ready); b.classList.toggle('adv', !!domTy && rpsMul(d.ty,domTy)>1);
+    b.querySelector('.cd').style.height=(allyCD[k]>0?(allyCD[k]/d.cd*100):0)+'%'; }
   const wc=document.getElementById('wcost'); if(wc){ if(walletLevel>=6){wc.textContent='MAX';btns.wallet.classList.add('disabled');} else {wc.textContent='💰'+walletCost; btns.wallet.classList.toggle('disabled',money<walletCost);} }
   document.getElementById('cgauge').style.width=(catGauge*100)+'%'; document.getElementById('cannonBtn').disabled=catGauge<1;
+  renderHint();   // v26: はじめの一手ガイド（済んだ人には元の説明帯に戻る）
 }
 
 // ===== overlays: story / select / clear / over =====
@@ -774,16 +899,48 @@ const STORIES=[
     {s:'🌧️',t:'雨の中、誰かが口ずさむ。故郷の古い歌を。<br>ひとり、またひとりと、その声が重なっていく。'},
     {s:'⚔️',t:'歌が止んだとき、戦いが始まった。<br>「ここが、我らの国だ。」' } ],
 ];
+// v22: 戦記＝ステージごとの戦場名とロア（12戦場で一巡し、以後は「再びの◯◯」として循環）
+const CHRONICLE=[
+  {n:'焼けた城下',      l:'奪われた我らの街。まずは、ここから取り返す。'},
+  {n:'枯れ野の街道',    l:'畑は踏み荒らされ、道だけが北へ続いていた。'},
+  {n:'獣たちの砦',      l:'丘の上に旗が立つ。あれが、獣の前線指揮所だ。'},
+  {n:'凍る川わたり',    l:'薄氷の上の押し合い。退けば、そのまま流される。'},
+  {n:'鐘の鳴る村',      l:'避難できなかった民がいる。急げ、日暮れまでに。'},
+  {n:'落日の平原',      l:'見渡すかぎりの敵影。数で押される戦は、これが初めてだ。'},
+  {n:'霧の古戦場',      l:'何代も前の兵の骨の上を、また我らが歩いていく。'},
+  {n:'黒い森の隘路',    l:'一列でしか進めない。抜けた先に、何が待つかは知らない。'},
+  {n:'雨の石橋',        l:'ここを落とされれば、故郷への帰り道が消える。'},
+  {n:'獣王の外郭',      l:'城壁が見えた。ここから先は、退路のない戦になる。'},
+  {n:'夜襲の谷',        l:'松明を消せ。今夜だけは、我らが影になる。'},
+  {n:'獣王の玉座前',    l:'——ここまで来た。あとは、扉を開けるだけだ。'},
+];
+const CH_KAN=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+function chapterOf(st){ const i=(st-1)%CHRONICLE.length, lap=((st-1)/CHRONICLE.length)|0, c=CHRONICLE[i];
+  return { name:(lap>0?'ふたたびの ':'')+c.n, lore:c.l, no:CH_KAN[i], lap }; }
+function showChapter(st){ const c=chapterOf(st), el=document.getElementById('chapter'); if(!el) return;
+  document.getElementById('chapCt').textContent='第 '+c.no+' 章'+(c.lap>0?'（'+(c.lap+1)+'周目）':'');
+  document.getElementById('chapNm').textContent=c.name;
+  document.getElementById('chapLo').textContent=c.lore;
+  el.style.display='none'; void el.offsetWidth; el.style.display='block';   // アニメ再生をリスタート
+  setTimeout(()=>{ el.style.display='none'; },3400);
+  playJingle('chapter'); }   // v24: 開戦の章＝低く構える3音のジングル
 let STORY=STORIES[Math.random()*STORIES.length|0];
 let storyIdx=0;
 function showStory(){ const sl=STORY[storyIdx]; overlay.classList.remove('hidden');
-  overlay.querySelector('.card').innerHTML=`<div class="scene">${sl.s}</div><h1>ものがたり</h1><p>${sl.t}</p><button id="sB">${storyIdx<STORY.length-1?'つぎへ ▶':'⚔ 出撃準備へ'}</button>`;
+  const recHtml=(storyIdx===0&&RECORD.totalRuns>0)?`<p><small>🏅自己ベスト到達 STAGE ${RECORD.bestStage}《${chapterOf(RECORD.bestStage||1).name}》 ／ 通算勲章 ${RECORD.totalMedals} ／ 挑戦 ${RECORD.totalRuns}回目`+
+    (RECORD.bestSolo?`<br>★称号『不撓の遠征』 コンティニューなしの最高到達 STAGE ${RECORD.bestSolo}《${chapterOf(RECORD.bestSolo).name}》`:`<br>⚔ 倒れても「陣中コンティニュー」で ${RETRY_MAX} 回まで同じ戦場からやり直せる。一度も使わずに進めば称号『不撓の遠征』`)+chapStripHtml()+`</small></p>`:'';
+  overlay.querySelector('.card').innerHTML=`<div class="scene">${sl.s}</div><h1>ものがたり</h1><p>${sl.t}</p>${recHtml}<button id="sB">${storyIdx<STORY.length-1?'つぎへ ▶':'⚔ 出撃準備へ'}</button>`;
   document.getElementById('sB').addEventListener('click',()=>{ storyIdx++; if(storyIdx<STORY.length) showStory(); else { newGame(); } }); }
 function showSelect(){ state='select'; overlay.classList.remove('hidden');
   nextTime=TIMES3[Math.random()*3|0];   // v17: 時間帯はランダム抽選
   const upT=nextTime;
   const unlocked=Object.keys(ALLY).filter(k=>ALLY[k].unlock<=cleared);
-  let html=`<div class="scene">📋</div><h1>STAGE ${stage} 編成</h1><p>連れていくにゃんこを選ぼう（最大6体）。<br><b>じゃんけん属性</b>✊&gt;✌️&gt;✋&gt;✊ で有利！ ／ 今回の時間帯は <b>${TIME_ICON[upT]}${TIME_NAME[upT]}</b>（ランダム）／<b>金色に光る子</b>はこの時間帯が得意＝攻撃x1.3！</p><div class="chips">`;
+  const _c=chapterOf(stage);   // v22: 次の戦場を先に見せる＝「次の章が見たい」牽引
+  const aidHtml=retryAid?`<p style="margin:2px 0 10px;color:#9be15a"><b>🩹 援軍が到着した。</b><br><small>編成を組み直して、もう一度この戦場へ。開幕の資金が <b>＋140</b> されている。</small></p>`:'';
+  let html=`<div class="scene">📋</div><h1>STAGE ${stage} 編成</h1>`+
+    `<p style="margin:2px 0 10px"><b>第${_c.no}章 ${_c.name}</b><br><small>${_c.lore}</small></p>`+aidHtml+
+    `<p style="margin:2px 0 10px"><small>⚔ 陣中コンティニュー 残り <b>${retriesLeft}</b> 回（倒れてもこの戦場からやり直せる）</small></p>`+
+    `<p>連れていくねこを選ぼう（最大6体）。<br><b>じゃんけん属性</b>✊&gt;✌️&gt;✋&gt;✊ で有利！ ／ 今回の時間帯は <b>${TIME_ICON[upT]}${TIME_NAME[upT]}</b>（ランダム）／<b>金色に光る子</b>はこの時間帯が得意＝攻撃x1.3！</p><div class="chips">`;
   for(const k of unlocked){ const d=ALLY[k];
     const ic=SPRITES[d.key]?`<img class="ico" src="${SPRITES[d.key]}" style="width:44px;height:44px;object-fit:contain;">`:`<div class="ico">${d.ico}</div>`;
     html+=`<div class="chip ${selected.includes(k)?'sel':''}${d.fav===upT?' favon':''}" data-k="${k}"><div class="ty">${TYPE_ICON[d.ty]}${TIME_ICON[d.fav]}</div>${ic}${d.name}<br>💰${d.cost}</div>`; }
@@ -802,15 +959,19 @@ function startStage(){
   playerBase.maxHp=1600+stage*220; playerBase.hp=playerBase.maxHp; enemyBase.maxHp=2000+stage*720; enemyBase.hp=enemyBase.maxHp;
   elapsed=0;spawnTimer=2.4;bossSpawned=false;catGauge=0;camX=0;cut=null;cutCD=0; allyPow=1+0.05*cleared;
   money=120; walletRate=16; walletMax=320; walletLevel=1; walletCost=120;   // 毎ステージ お財布は初期値からスタート
+  if(retryAid){ money+=140; retryAid=false; }   // v23: 陣中コンティニュー直後は援軍の兵糧＝開幕資金+140で立て直せる
   applyTheme((stage-1)%THEMES.length);   // ステージごとに背景チェンジ
   stageTime = nextTime || TIMES3[Math.random()*3|0]; nextTime=null;
   applyTimeMood(stageTime);              // v17: 空と光を時間帯に合わせる（昼☀️/夕方🌇/夜🌙）
-  for(const _k in allyCD) allyCD[_k]=0; buildDeck(); state='play';
+  for(const _k in allyCD) allyCD[_k]=0; buildDeck(); state='play'; alarmLv=0;   // v24: 危機アラームは面ごとに鳴り直す
   if(stage%3===0) BGM.bossIdx=((stage/3|0)-1)%BOSSES.length;
   BGM.start('normal');   // v16: ボス面も最初は通常曲→ボス出現の瞬間に登場曲でドーン
+  showChapter(stage);    // v22: 開戦の瞬間に戦記バナー（非停止）
 }
-function newGame(){ stage=1; cleared=0; medals=0; money=120; walletRate=16; walletMax=320; walletLevel=1; walletCost=120; selected=['basic','shooter','tank']; overlay.classList.add('hidden'); showSelect(); }
-function startVictory(){ state='victory'; vicT=0; BGM.stop(); bigExplosion(enemyBase.x,2.4,0); sfx(700,0.15); setTimeout(()=>sfx(900,0.2),140); setTimeout(()=>sfx(1100,0.25),300); for(const u of allies) u.moving=false; }
+function newGame(){ stage=1; cleared=0; medals=0; retriesLeft=RETRY_MAX; usedRetry=false; retryAid=false; runDone=false; money=120; walletRate=16; walletMax=320; walletLevel=1; walletCost=120; selected=['basic','shooter','tank']; overlay.classList.add('hidden'); showSelect(); }
+function startVictory(){ state='victory'; vicT=0; alarmLv=0; BGM.stop(); bigExplosion(enemyBase.x,2.4,0);
+  SE('bossdn',1.3); setTimeout(()=>playJingle('unlock'),380);   // v24: 城が落ちる轟音→勝ち名乗りの3音
+  for(const u of allies) u.moving=false; }
 function updateVictory(dt){ vicT+=dt;
   // 酔わない祝勝カメラ：回転させず、ゆっくり正面に寄るだけ
   camera.position.x+=(0-camera.position.x)*Math.min(1,dt*2);
@@ -832,23 +993,113 @@ function confetti(){ const cols=[0xff5d5d,0x57d06a,0x5aa6ff,0xffd24d,0xff8ad0,0x
   particles.push({mesh:m,vx:(Math.random()-0.5)*2,vy:-1.2-Math.random()*1.5,vz:(Math.random()-0.5)*2,x,y:12,z,life:0,dur:1.7}); } }
 function firework(){ const x=(Math.random()-0.5)*24,y=6+Math.random()*4,z=(Math.random()-0.5)*6,col=[0xffd24d,0xff6a9d,0x7fd0ff,0x9be15a][Math.random()*4|0];
   for(let i=0;i<18;i++){ const m=mk(new THREE.SphereGeometry(0.14,6,6),toon(col),false); m.position.set(x,y,z); scene.add(m); const a=Math.random()*Math.PI*2,sp=3+Math.random()*4;
-    particles.push({mesh:m,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:(Math.random()-0.5)*3,x,y,z,life:0,dur:0.85}); } sfx(700+Math.random()*300,0.1); }
+    particles.push({mesh:m,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vz:(Math.random()-0.5)*3,x,y,z,life:0,dur:0.85}); } SE('spark',0.8+Math.random()*0.7); }
 function stageClear(){ state='clear'; BGM.stop(); cleared++; medals++;
   const newUnlock=Object.keys(ALLY).find(k=>ALLY[k].unlock===cleared);
+  const chapNew=markChapter(stage), chapAll=chapsDone()>=CHRONICLE.length;   // v26: 戦記の踏破記録
   overlay.classList.remove('hidden');
   overlay.querySelector('.card').innerHTML=`<div class="scene">🎉🏰💥</div><h1>STAGE ${stage} クリア！</h1>`+
-    `<p>城は落ち、ひとつの戦が終わった。<br><small>取り戻した土地に、まだ温もりは戻らない。地平の向こうで、次の影が動き始めている——。</small></p>`+
+    `<p>城は落ち、ひとつの戦が終わった。<br><small>《第${chapterOf(stage).no}章 ${chapterOf(stage).name}》を取り戻した。だがまだ温もりは戻らない。<br>次は——<b>${chapterOf(stage+1).name}</b>。地平の向こうで、影が動き始めている。</small></p>`+
     `<p>🏅 ごほうび：勲章x${medals}（攻撃力 永続 x${(1+0.05*cleared).toFixed(2)}）<br><small>※次のステージは お財布Lv.1・初期資金からスタート</small>`+
-    (newUnlock?`<br>🎁 新ユニット解放：<b>${ALLY[newUnlock].ico} ${ALLY[newUnlock].name}</b>！`:'')+`</p><button id="nB">STAGE ${stage+1} の編成へ ▶</button>`;
+    (newUnlock?`<br>🎁 新ユニット解放：<b>${ALLY[newUnlock].ico} ${ALLY[newUnlock].name}</b>！`:'')+`</p>`+
+    `<p><small>`+(chapNew?`<b style="color:#ffd24d">★ 第${chapterOf(stage).no}章《${chapterOf(stage).name}》 初制覇！</b> 戦記に刻まれた。`:`《第${chapterOf(stage).no}章》は すでに戦記に刻まれている。`)+
+    chapStripHtml()+(chapNew&&chapAll?`<br><b style="color:#ffd24d">🎉 十二の章、すべてを取り戻した。</b>`:'')+`</small></p>`+
+    `<button id="nB">STAGE ${stage+1} の編成へ ▶</button>`;
   document.getElementById('nB').addEventListener('click',()=>{ overlay.classList.add('hidden'); stage++; showSelect(); });
-  sfx(680,0.12); setTimeout(()=>sfx(880,0.16),120);
+  playJingle('clear');                                            // v24: クリア専用ファンファーレ
+  setTimeout(()=>playJingle('medal'),620);                        //      勲章の授与
+  if(newUnlock) setTimeout(()=>playJingle('unlock'),1000);        //      新ユニット解放の専用ジングル
 }
 function endGame(){ state='over'; BGM.playLose(); overlay.classList.remove('hidden');
-  overlay.querySelector('.card').innerHTML=`<div class="scene">💀</div><h1>敗北…</h1><p>自陣が陥落した…<br>到達 STAGE ${stage} ／ 勲章x${medals}</p><button id="aB">最初からやり直す</button>`;
-  document.getElementById('aB').addEventListener('click',()=>{ overlay.classList.add('hidden'); newGame(); }); }
+  const isNewBest=stage>RECORD.bestStage;
+  RECORD.bestStage=Math.max(RECORD.bestStage,stage);
+  // v23: 称号『不撓の遠征』＝コンティニューを一度も使わずに到達した最高ステージ
+  const soloNew = !usedRetry && stage>(RECORD.bestSolo||0);
+  if(soloNew) RECORD.bestSolo=stage;
+  saveRecord();
+  const canRetry = retriesLeft>0;
+  if(!canRetry) commitRun();
+  const soloHtml = RECORD.bestSolo?`<br>★称号『不撓の遠征』 コンティニューなしの最高到達 STAGE ${RECORD.bestSolo}《${chapterOf(RECORD.bestSolo).name}》${soloNew?' 🎉更新！':''}`:'';
+  overlay.querySelector('.card').innerHTML=`<div class="scene">💀</div><h1>敗北…</h1><p>自陣が陥落した…<br>《第${chapterOf(stage).no}章 ${chapterOf(stage).name}》で力尽きた。<br>到達 STAGE ${stage} ／ 勲章x${medals}</p>`+
+    (canRetry?`<p style="color:#9be15a">丘の陰に、まだ兵は残っている。<br><small>ここまでの勲章（攻撃力 x${(1+0.05*cleared).toFixed(2)}）と解放したねこは そのまま。<br>編成を組み直して、この戦場からやり直せる。</small></p>`:`<p><small>陣中コンティニューは尽きた。ここが、この遠征の果て。</small></p>`)+
+    `<p><small>${isNewBest?'🎉 自己ベスト更新！ ':''}自己ベスト到達 STAGE ${RECORD.bestStage} ／ 通算勲章 ${RECORD.totalMedals+(runDone?0:medals)} ／ 挑戦 ${RECORD.totalRuns+(runDone?0:1)}回目${soloHtml}${chapStripHtml()}</small></p>`+
+    (canRetry?`<button id="rB">⚔ この戦場から 再挑戦（残り ${retriesLeft} 回）</button>`:'')+
+    `<button id="aB" ${canRetry?'style="margin-top:8px;opacity:.85"':''}>最初からやり直す</button>`;
+  if(canRetry) document.getElementById('rB').addEventListener('click',()=>{
+    retriesLeft--; usedRetry=true; retryAid=true; BGM.stop(); overlay.classList.add('hidden'); showSelect(); });
+  document.getElementById('aB').addEventListener('click',()=>{ commitRun(); overlay.classList.add('hidden'); newGame(); }); }
 
 // ===== sound =====
 let actx=null;
+// ---- v24: ZzFX (Zuper Zmall Zound Zynth v1.3.2 / Frank Force, MIT) を内蔵 ----
+// これまで効果音は四角波ビープ1種(sfx)だけだったので、行動ごとに音色を描き分ける。
+// AudioContextはゲーム本体の actx を共有（二重生成しない）。zzfxVは全ゲーム共通のSFX基準0.20。
+let zzfxV=.20, zzfxX=null,
+zzfx=(p=1,k=.05,b=220,e=0,r=0,t=.1,q=0,D=1,u=0,y=0,v=0,z=0,l=0,E=0,A=0,F=0,c=0,w=1,m=0,B=0
+,N=0)=>{let M=Math,d=2*M.PI,R=44100,G=u*=500*d/R/R,C=b*=(1-k+2*k*M.random(k=[]))*d/R,
+g=0,H=0,a=0,n=1,I=0,J=0,f=0,h=N<0?-1:1,x=d*h*N*2/R,L=M.cos(x),Z=M.sin,K=Z(x)/4,O=1+K,
+X=-2*L/O,Y=(1-K)/O,P=(1+h*L)/2/O,Q=-(h+L)/O,S=P,T=0,U=0,V=0,W=0;e=R*e+9;m*=R;r*=R;t*=
+R;c*=R;y*=500*d/R**3;A*=d/R;v*=d/R;z*=R;l=R*l|0;p*=zzfxV;for(h=e+m+r+t+c|0;a<h;k[a++]
+=f*p)++J%(100*F|0)||(f=q?1<q?2<q?3<q?4<q?(g/d%1<D/2)*2-1:Z(g**3):M.max(M.min(M.tan(g)
+,1),-1):1-(2*g/d%2+2)%2:1-4*M.abs(M.round(g/d)-g/d):Z(g),f=(l?1-B+B*Z(d*a/l):1)*(4<q?
+f:(f<0?-1:1)*M.abs(f)**D)*(a<e?a/e:a<e+m?1-(a-e)/m*(1-w):a<e+m+r?w:a<h-c?(h-a-c)/t*w:
+0),f=c?f/2+(c>a?0:(a<h-c?1:(h-a)/c)*k[a-c|0]/2/p):f,N?f=W=S*T+Q*(T=U)+P*(U=f)-Y*V-X*(
+V=W):0),x=(b+=u+=y)*M.cos(A*H++),g+=x+x*E*Z(a**5),n&&++n>z&&(b+=v,C+=v,n=0),!l||++I%l
+||(b=C,u=G,n=n||1);X=zzfxX,p=X.createBuffer(1,h,R);p.getChannelData(0).set(k);b=X.
+createBufferSource();b.buffer=p;b.connect(X.destination);b.start()};
+// v24: 行動ごとの効果音（12種）。[音量,ゆらぎ,周波数,アタック,サステイン,リリース,波形,カーブ,スライド,…]
+const SEP={
+  deploy :[.9,.05,240,.01,.06,.13,1,1.6,,,180,.05,,,,,.03],   // 出撃：ぽんっと軽く上がる
+  deny   :[.7,.05,150,.01,.02,.09,2,.6,-3,,,,,,3],            // お金が足りない：低く詰まった音
+  hit    :[.8,.05,330,.01,.01,.07,3,1.7,-9,,,,,,7],           // 近接ヒット：短い打撃
+  shoot  :[.6,.05,520,.01,.02,.08,2,2.2,,,,,,,,,.02],         // 射撃
+  impact :[.7,.05,280,.01,.02,.09,1,1.4,,,,,,1.4],            // 着弾
+  down   :[.7,.05,180,.02,.05,.16,1,1.5,-4,,,,,.6],           // 撃破：しゅんと落ちる
+  bossdn :[1.6,.08,90,.05,.16,.5,4,1.8,,,,,,1.6,,.25],        // ボス撃破：地鳴り
+  boom   :[1.5,.1,120,.03,.12,.42,4,1.6,,,,,,1.3,,.2],        // 大爆発
+  cannon :[1.0,.06,150,.02,.05,.2,1,1.5,,,,,,1.0],            // 自陣の砲台
+  cannonE:[.8,.06,110,.02,.05,.2,1,1.5,,,,,,1.0],             // 敵陣の砲台（低め）
+  drone  :[.8,.05,420,.03,.1,.22,2,1.2,6,,,,,,,.05],          // ドローン発進
+  shock  :[1.3,.08,70,.04,.14,.4,4,2,,,,,,1.8,,.3],           // ボスの衝撃波
+  coin   :[.9,.05,900,.01,.04,.16,1,1.9,,,540,.05],           // 勲章・お金
+  cutin  :[1.0,.05,680,.01,.05,.2,2,1.8,,,420,.04,,,,,.03],   // 必殺技カットイン
+  charge :[.9,.05,300,.05,.14,.24,2,1.4,9,,,,,,,.04],         // 特攻チャージ
+  spark  :[.5,.06,760,.01,.03,.12,1,1.6,,,320,.03],           // 花火
+  alarm  :[1.0,.05,420,.02,.09,.24,2,1.2,,,-180,.06,,,,,.04]  // 自陣の危機
+};
+const _seLast={};
+// name=SEPのキー / rate=音程倍率 / gap=同じ音の最短間隔[秒]（連打で音が濁らないように）
+function SE(name,rate,gap){
+  try{
+    const now=Date.now()/1000;
+    if(gap&&_seLast[name]&&now-_seLast[name]<gap) return;
+    _seLast[name]=now;
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    zzfxX=actx;
+    const a=SEP[name]; if(!a) return;
+    if(rate&&rate!==1){ const b=a.slice(); b[2]=(b[2]||220)*rate; zzfx(...b); }
+    else zzfx(...a);
+  }catch(e){}
+}
+// ---- v24: 節目のジングル（クリア／新ユニット解放／お財布Lv.UP／開戦の章） ----
+function tone(f,d,type,v,delay){ try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  const now=actx.currentTime+0.02+(delay||0), o=actx.createOscillator(), g=actx.createGain();
+  o.type=type||'triangle'; o.frequency.value=f;
+  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(v||0.05,now+0.012); g.gain.exponentialRampToValueAtTime(0.0006,now+d);
+  o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now+d+0.03); }catch(e){} }
+const MID=n=>440*Math.pow(2,(n-69)/12);
+// 音符 = [midi, 遅延秒, 長さ秒, 波形, 音量]
+const JINGLE={
+  clear  :[[72,0,.18],[76,.11,.18],[79,.22,.18],[84,.33,.62],[79,.33,.62,'square',.028],[72,.33,.62,'triangle',.03]],
+  unlock :[[81,0,.14,'square',.045],[86,.09,.14,'square',.045],[88,.18,.38,'triangle',.06]],
+  levelup:[[69,0,.12],[73,.07,.12],[76,.14,.3]],
+  chapter:[[45,0,.7,'sawtooth',.03],[57,.1,.6,'triangle',.04],[64,.24,.7,'triangle',.035]],
+  medal  :[[88,0,.1,'square',.038],[93,.08,.28,'triangle',.05]]
+};
+function playJingle(k){ const j=JINGLE[k]; if(!j) return;
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){}
+  for(const n of j) tone(MID(n[0]),n[2]||.22,n[3]||'triangle',n[4]||.055,n[1]); }
 function sfx(freq,dur){ try{ if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain();
   o.type='square';o.frequency.value=freq;o.connect(g);g.connect(actx.destination); g.gain.setValueAtTime(0.06,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur); o.start();o.stop(actx.currentTime+dur);}catch(e){} }
 // v13: Suno製の内蔵BGM（normal=Purrfect March / boss=The Last Stand）
@@ -879,7 +1130,7 @@ LIB.lose=mkA('data:audio/mpeg;base64,SUQzBAAAAAABDFRYWFgAAABfAAADY29tbWVudABtYWR
     if(modeB&&step%4===2)nz(0.04,0.04); if(step%4===0)nz(0.03,0.05); step=(step+1)%16; }
   return { start(mode){ try{ if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended')actx.resume(); }catch(e){}
       modeB=(mode==='boss'); this.stop(); step=0; if(!on) return;
-      if(userBuf){ try{ src=actx.createBufferSource(); src.buffer=userBuf; src.loop=true; const g=actx.createGain(); g.gain.value=0.5; src.connect(g); g.connect(actx.destination); src.start(); }catch(e){} return; }
+      if(userBuf){ try{ src=actx.createBufferSource(); src.buffer=userBuf; src.loop=true; const g=actx.createGain(); g.gain.value=0.55; src.connect(g); g.connect(actx.destination); src.start(); }catch(e){} return; }
       let em=null;   // フォルダ読込曲（ステージ・ボスごとに選曲）
       if(modeB) em = LIB.boss[this.bossIdx%3] || LIB.boss.find(x=>x) || LIB.normal.find(x=>x);
       else      em = LIB.normal[this.themeIdx%6] || LIB.normal.find(x=>x) || LIB.boss.find(x=>x);
